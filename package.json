@@ -1,0 +1,45 @@
+{
+  "name": "audition-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that lets Claude and ChatGPT drive Adobe Audition",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "audition-mcp": "server/audition-mcp.mjs"
+  },
+  "scripts": {
+    "test": "node test/run-tests.mjs",
+    "lint:es3": "node test/es3check.mjs server/host-lib.jsx",
+    "simulate": "node test/simulator.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "acorn": "^8.15.0",
+    "types-for-adobe": "^7.2.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hiadk/audition-mcp.git"
+  },
+  "homepage": "https://github.com/hiadk/audition-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/hiadk/audition-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "adobe-audition",
+    "audition",
+    "audio",
+    "claude",
+    "chatgpt",
+    "extendscript",
+    "cep"
+  ],
+  "author": "Claude (Anthropic's AI model), for hiadk"
+}

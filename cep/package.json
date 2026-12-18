@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "description": "Marks the CEP extension scripts as classic (non-module) JavaScript for Node-based tests. Not part of the extension itself."
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Audition MCP Bridge
+
+  Two extensions share this bundle:
+    com.auditionmcp.service  invisible; starts with Audition and hosts the local bridge
+    com.auditionmcp.panel    Window > Extensions > Audition MCP; shows what the bridge is doing
+                             (and hosts the bridge itself if the background service did not start)
+-->
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.auditionmcp.bridge" ExtensionBundleVersion="1.0.0"
+	ExtensionBundleName="Audition MCP Bridge" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<ExtensionList>
+		<Extension Id="com.auditionmcp.service" Version="1.0.0" />
+		<Extension Id="com.auditionmcp.panel" Version="1.0.0" />
+	</ExtensionList>
+	<ExecutionEnvironment>
+		<HostList>
+			<Host Name="AUDT" Version="[12.0,99.9]" />
+		</HostList>
+		<LocaleList>
+			<Locale Code="All" />
+		</LocaleList>
+		<RequiredRuntimeList>
+			<RequiredRuntime Name="CSXS" Version="9.0" />
+		</RequiredRuntimeList>
+	</ExecutionEnvironment>
+	<DispatchInfoList>
+		<Extension Id="com.auditionmcp.service">
+			<DispatchInfo>
+				<Resources>
+					<MainPath>./service.html</MainPath>
+					<CEFCommandLine>
+						<Parameter>--enable-nodejs</Parameter>
+						<Parameter>--mixed-context</Parameter>
+					</CEFCommandLine>
+				</Resources>
+				<Lifecycle>
+					<AutoVisible>false</AutoVisible>
+					<StartOn>
+						<Event>com.adobe.csxs.events.ApplicationInitialized</Event>
+						<Event>applicationActivate</Event>
+						<Event>com.adobe.csxs.events.ApplicationActivate</Event>
+						<Event>documentAfterActivate</Event>
+					</StartOn>
+				</Lifecycle>
+				<UI>
+					<Type>Custom</Type>
+					<Geometry>
+						<Size>
+							<Height>1</Height>
+							<Width>1</Width>
+						</Size>
+					</Geometry>
+				</UI>
+			</DispatchInfo>
+		</Extension>
+		<Extension Id="com.auditionmcp.panel">
+			<DispatchInfo>
+				<Resources>
+					<MainPath>./panel.html</MainPath>
+					<CEFCommandLine>
+						<Parameter>--enable-nodejs</Parameter>
+						<Parameter>--mixed-context</Parameter>
+					</CEFCommandLine>
+				</Resources>
+				<Lifecycle>
+					<AutoVisible>true</AutoVisible>
+				</Lifecycle>
+				<UI>
+					<Type>Panel</Type>
+					<Menu>Audition MCP</Menu>
+					<Geometry>
+						<Size>
+							<Height>300</Height>
+							<Width>320</Width>
+						</Size>
+						<MinSize>
+							<Height>120</Height>
+							<Width>220</Width>
+						</MinSize>
+						<MaxSize>
+							<Height>1200</Height>
+							<Width>900</Width>
+						</MaxSize>
+					</Geometry>
+				</UI>
+			</DispatchInfo>
+		</Extension>
+	</DispatchInfoList>
+</ExtensionManifest>
