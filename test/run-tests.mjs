@@ -561,7 +561,7 @@ await test('reference, inspection and command search read the live application',
   assert.ok(wave.properties.find((p) => p.name === 'duration' && p.readOnly));
   const saveAs = wave.methods.find((m) => m.name === 'saveAs');
   assert.deepEqual(saveAs.args, ['path: string', 'export: boolean']);
-  assert.match(saveAs.help, /Save the document/);
+  assert.match(saveAs.help, /Save as/, 'a method takes its description from where the application reports it');
   const appClass = await c.good('audition_api_reference', { class_name: 'Application' });
   assert.match(appClass.commandConstants, /^578 COMMAND_/);
   assert.equal(JSON.stringify(appClass).includes('COMMAND_EDIT_CUT'), false, 'command constants are not dumped into the class listing');

@@ -251,6 +251,6 @@ test/                      simulated Audition and the test suite
 
 ## Credits and license
 
-Made by Claude (Anthropic's AI model). Facts about Audition's scripting interface come from Adobe's public [CEP samples](https://github.com/Adobe-CEP/Samples/tree/master/Audition) and [CEP documentation](https://github.com/Adobe-CEP/CEP-Resources); the tests use the community [types-for-adobe](https://github.com/docsforadobe/types-for-adobe) definitions for the command list.
+Made by Claude (Anthropic's AI model). Facts about Audition's scripting interface come from Adobe's public [CEP samples](https://github.com/Adobe-CEP/Samples/tree/master/Audition) and [CEP documentation](https://github.com/Adobe-CEP/CEP-Resources); the tests use the community [types-for-adobe](https://github.com/docsforadobe/types-for-adobe) definitions for the command list (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 Released under the [MIT license](LICENSE).

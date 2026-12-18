@@ -30,8 +30,15 @@
 
   function hidden(obj, key, value) { defineProperty(obj, key, { value: value, enumerable: false, writable: true, configurable: true }); }
 
+  // "playheadPosition" -> "Playhead position." - a plain stand-in for the description the real application gives.
+  function describe(name) {
+    var words = String(name).replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+    return words.charAt(0).toUpperCase() + words.substring(1) + '.';
+  }
+
   function info(name, access, dataType, help, args) {
-    var r = { name: name, type: access, dataType: dataType || '', description: '', help: help || '' };
+    help = help || describe(name);
+    var r = { name: name, type: access, dataType: dataType || '', description: '', help: help };
     if (args) {
       r.arguments = [];
       for (var i = 0; i < args.length; i++) r.arguments.push({ name: args[i][0], dataType: args[i][1] || '', description: '', help: '' });
@@ -164,29 +171,29 @@
   var LAYOUTS = { MONO: [3], STEREO: [1, 2], '51': [1, 2, 3, 4, 5, 6] };
 
   var AudioChannelLayout = defClass('AudioChannelLayout', {
-    help: 'AudioChannelLayout represents a channel layout with named channels.',
+    help: 'The channels of a format, in order.',
     props: {
-      index: ['number', 'Returns an audio channel label.', function () { return undefined; }, null],
-      length: ['number', 'Number of audio channels.', function (s) { return s.__data.count || 0; }, null]
+      index: ['number', '', function () { return undefined; }, null],
+      length: ['number', '', function (s) { return s.__data.count || 0; }, null]
     },
     statics: {
       props: {
-        AUDIOCHANNELLABEL_FRONTLEFT: ['number', 'Front-Left', 1], AUDIOCHANNELLABEL_FRONTRIGHT: ['number', 'Front-Right', 2],
-        AUDIOCHANNELLABEL_FRONTCENTER: ['number', 'Front-Center', 3], AUDIOCHANNELLABEL_LFE: ['number', 'LFE', 4],
-        AUDIOCHANNELLABEL_BACKLEFT: ['number', 'Back-Left', 5], AUDIOCHANNELLABEL_BACKRIGHT: ['number', 'Back-Right', 6],
-        CHANNELLAYOUT_MONO: ['number', 'Mono', 100], CHANNELLAYOUT_STEREO: ['number', 'Stereo', 101], CHANNELLAYOUT_51: ['number', '5.1', 102]
+        AUDIOCHANNELLABEL_FRONTLEFT: ['number', '', 1], AUDIOCHANNELLABEL_FRONTRIGHT: ['number', '', 2],
+        AUDIOCHANNELLABEL_FRONTCENTER: ['number', '', 3], AUDIOCHANNELLABEL_LFE: ['number', '', 4],
+        AUDIOCHANNELLABEL_BACKLEFT: ['number', '', 5], AUDIOCHANNELLABEL_BACKRIGHT: ['number', '', 6],
+        CHANNELLAYOUT_MONO: ['number', '', 100], CHANNELLAYOUT_STEREO: ['number', '', 101], CHANNELLAYOUT_51: ['number', '', 102]
       },
       methods: {
-        createAudioChannelLayout: [[['labels', 'Array']], 'AudioChannelLayout', 'Create a audio channel layout.', function (labels) {
+        createAudioChannelLayout: [[['labels', 'Array']], 'AudioChannelLayout', '', function (labels) {
           need(isArray(labels), 'Bad argument: labels');
           var l = new AudioChannelLayout(); sync(l, labels.slice()); return l;
         }],
-        createCommonAudioChannelLayout: [[['layout', 'number']], 'AudioChannelLayout', 'Create a common audio channel layout.', function (layout) {
+        createCommonAudioChannelLayout: [[['layout', 'number']], 'AudioChannelLayout', '', function (layout) {
           var key = layout === 100 ? 'MONO' : layout === 101 ? 'STEREO' : layout === 102 ? '51' : null;
           need(key, 'Bad argument: layout');
           var l = new AudioChannelLayout(); sync(l, LAYOUTS[key].slice()); return l;
         }],
-        label: [[['label', 'number']], 'string', 'Label string of a single audio channel label', function (label) { return LABELS[label] || 'Unknown'; }]
+        label: [[['label', 'number']], 'string', '', function (label) { return LABELS[label] || 'Unknown'; }]
       }
     }
   });
@@ -198,19 +205,19 @@
   }
 
   var AudioFormat = defClass('AudioFormat', {
-    help: 'AudioFormat describes the format in the form of the sample rate, the bit depth and the channel layout.',
+    help: 'Sample rate, bit depth and channel layout.',
     ctor: function (self, sampleRate, bitDepth, layout) { self.__data.sampleRate = sampleRate; self.__data.bitDepth = bitDepth; self.__data.layout = layout; },
     props: {
-      bitDepth: ['number', 'Bit depth of a sample', function (s) { return s.__data.bitDepth; }, function (s, v) { s.__data.bitDepth = v; }],
-      channelLayout: ['AudioChannelLayout', 'Channel layout', function (s) { return s.__data.layout; }, function (s, v) { s.__data.layout = v; }],
-      sampleRate: ['number', 'Samplerate', function (s) { return s.__data.sampleRate; }, function (s, v) { s.__data.sampleRate = v; }]
+      bitDepth: ['number', '', function (s) { return s.__data.bitDepth; }, function (s, v) { s.__data.bitDepth = v; }],
+      channelLayout: ['AudioChannelLayout', '', function (s) { return s.__data.layout; }, function (s, v) { s.__data.layout = v; }],
+      sampleRate: ['number', '', function (s) { return s.__data.sampleRate; }, function (s, v) { s.__data.sampleRate = v; }]
     },
-    statics: { props: { SAMPLETYPE_8: ['number', '8 bit', 8], SAMPLETYPE_16: ['number', '16 bit', 16], SAMPLETYPE_24: ['number', '24 bit', 24], SAMPLETYPE_32: ['number', '32 bit float', 32] } }
+    statics: { props: { SAMPLETYPE_8: ['number', '', 8], SAMPLETYPE_16: ['number', '', 16], SAMPLETYPE_24: ['number', '', 24], SAMPLETYPE_32: ['number', '', 32] } }
   });
 
   var Metadata = defClass('Metadata', {
-    help: 'The Metadata class provides access to document metadata',
-    props: { xmp: ['string', 'XMP metatdata string of the according document', function (s) { return s.__data.xmp || '<x:xmpmeta/>'; }, function (s, v) { s.__data.xmp = String(v); }] }
+    help: 'Metadata of a document.',
+    props: { xmp: ['string', '', function (s) { return s.__data.xmp || '<x:xmpmeta/>'; }, function (s, v) { s.__data.xmp = String(v); }] }
   });
 
   // --------------------------------------------------------------------- effects
@@ -221,82 +228,82 @@
   };
 
   var EffectPreset = defClass('EffectPreset', {
-    help: 'An EffectPreset represents a particular preset of an effect component.',
+    help: 'A named preset of an effect.',
     ctor: function (self, name) { self.__data.name = name; },
-    props: { name: ['string', 'The name of this effect preset.', function (s) { return s.__data.name; }, null] }
+    props: { name: ['string', '', function (s) { return s.__data.name; }, null] }
   });
 
   var Effect = defClass('Effect', {
-    help: 'Representation of an effect instance in the effects rack of a wave document, clip or track.',
+    help: 'One effect in a rack.',
     ctor: function (self, name) {
       var def = EFFECT_LIBRARY[name];
       self.__data.name = name; self.__data.def = def; self.__data.values = {}; self.__data.preset = null;
       for (var i = 0; i < def.params.length; i++) self.__data.values[def.params[i][0]] = def.params[i][4];
     },
     props: {
-      componentID: ['string', 'The component ID of the effect.', function (s) { return s.__data.def.id; }, null],
-      name: ['string', 'The name of this effect.', function (s) { return s.__data.name; }, null],
-      parameterInfos: ['Array', 'Information about each parameter of the effect.', function (s) {
+      componentID: ['string', '', function (s) { return s.__data.def.id; }, null],
+      name: ['string', '', function (s) { return s.__data.name; }, null],
+      parameterInfos: ['Array', '', function (s) {
         var out = [], p = s.__data.def.params;
         for (var i = 0; i < p.length; i++) out.push({ name: p[i][0], label: p[i][0], unit: p[i][1], minimum: p[i][2], maximum: p[i][3] });
         return out;
       }, null],
-      presets: ['Array', 'All presets of this effect.', function (s) {
+      presets: ['Array', '', function (s) {
         var out = [], p = s.__data.def.presets;
         for (var i = 0; i < p.length; i++) out.push(new EffectPreset(p[i]));
         return out;
       }, null]
     },
     methods: {
-      getParameter: [[['paramName', 'string']], 'number', 'Return the physical value of the parameter.', function (s, n) {
+      getParameter: [[['paramName', 'string']], 'number', '', function (s, n) {
         need(s.__data.values.hasOwnProperty(n), 'Unknown parameter: ' + n); return s.__data.values[n];
       }],
-      setParameter: [[['paramName', 'string'], ['value', 'number']], 'number', 'Set the physical value of the parameter.', function (s, n, v) {
+      setParameter: [[['paramName', 'string'], ['value', 'number']], 'number', '', function (s, n, v) {
         need(s.__data.values.hasOwnProperty(n), 'Unknown parameter: ' + n); need(isNum(v), 'Bad argument: value');
         s.__data.values[n] = v; return v;
       }],
-      setPreset: [[['preset', 'EffectPreset']], 'boolean', 'Set the specified preset.', function (s, p) {
+      setPreset: [[['preset', 'EffectPreset']], 'boolean', '', function (s, p) {
         need(p instanceof EffectPreset, 'Bad argument: preset'); s.__data.preset = p.name; return true;
       }]
     }
   });
 
   var EffectRackSlot = defClass('EffectRackSlot', {
-    help: 'An EffectRackSlot represents a slot of an effect rack.',
+    help: 'One slot of an effects rack.',
     ctor: function (self) { self.__data.effect = null; self.__data.power = true; },
     props: {
-      effect: ['Effect', 'The slot effect.', function (s) { return s.__data.effect; }, null],
-      power: ['boolean', 'Power state of the slot.', function (s) { return s.__data.power; }, function (s, v) { s.__data.power = !!v; }]
+      effect: ['Effect', '', function (s) { return s.__data.effect; }, null],
+      power: ['boolean', '', function (s) { return s.__data.power; }, function (s, v) { s.__data.power = !!v; }]
     },
     methods: {
-      insertEffect: [[['nameOrComponentID', 'string']], 'boolean', 'Create a new instance of an effect and store it within this slot.', function (s, n) {
+      insertEffect: [[['nameOrComponentID', 'string']], 'boolean', '', function (s, n) {
         var name = null, k;
         for (k in EFFECT_LIBRARY) if (k === n || EFFECT_LIBRARY[k].id === n) name = k;
         if (!name) return false;
         s.__data.effect = new Effect(name); return true;
       }],
-      removeEffect: [[], 'boolean', 'Remove the effect stored within this slot.', function (s) { s.__data.effect = null; return true; }]
+      removeEffect: [[], 'boolean', '', function (s) { s.__data.effect = null; return true; }]
     }
   });
 
   var EffectRackSlotCollection = defClass('EffectRackSlotCollection', {
-    help: 'EffectRackSlotCollection provides access to all slots of an effect rack.',
+    help: 'The slots of an effects rack.',
     ctor: function (self) { var items = []; for (var i = 0; i < 16; i++) items.push(new EffectRackSlot()); sync(self, items); },
     props: {
-      index: ['EffectRackSlot', 'Slot at index', function () { return undefined; }, null],
-      length: ['number', 'Number of available slots.', function (s) { return s.__data.count; }, null]
+      index: ['EffectRackSlot', '', function () { return undefined; }, null],
+      length: ['number', '', function (s) { return s.__data.count; }, null]
     }
   });
 
   var EffectRack = defClass('EffectRack', {
-    help: 'This object represents an effect rack of a multitrack session clip or track.',
+    help: 'An effects rack.',
     ctor: function (self) { self.__data.slots = new EffectRackSlotCollection(); },
-    props: { slots: ['EffectRackSlotCollection', 'Gives access to the single slots of the rack.', function (s) { return s.__data.slots; }, null] }
+    props: { slots: ['EffectRackSlotCollection', '', function (s) { return s.__data.slots; }, null] }
   });
 
   // ----------------------------------------------------------------------- clips
   var AudioClip = defClass('AudioClip', {
-    help: 'An object representing a particular audio clip as part of a multitrack session.',
+    help: 'A clip on a track of a multitrack session.',
     ctor: function (self, source, session) {
       self.__data.id = 'clip-' + (state.nextId++);
       self.__data.link = source; self.__data.session = session; self.__data.start = 0;
@@ -306,32 +313,32 @@
       if (options.effectRacks !== false) self.__data.rack = new EffectRack();
     },
     props: {
-      audioFormat: ['AudioFormat', 'The audio format of the clip', function (s) { return s.__data.link.audioFormat; }, null],
-      endTime: ['number', 'The end time of the clip measured in samples (exclusive).', function (s) { return s.__data.start + s.__data.length; }, null],
-      id: ['string', 'Unique id of the clip.', function (s) { return s.__data.id; }, null],
-      link: ['Document', 'Document associated with this clip.', function (s) { return s.__data.link; }, function (s, v) { s.__data.link = v; }],
-      name: ['string', 'The name of the clip.', function (s) { return s.__data.link.displayName; }, null],
-      selected: ['boolean', 'Selection state of this audio clip.', function (s) { return s.__data.selected; }, null],
-      sourceChannelRouting: ['Array', 'Mapping of source channels to clip channels.', function (s) { return s.__data.routing; }, function (s, v) { s.__data.routing = v; }],
-      startTime: ['number', 'The start time of the clip measured in samples.', function (s) { return s.__data.start; }, function (s, v) {
+      audioFormat: ['AudioFormat', '', function (s) { return s.__data.link.audioFormat; }, null],
+      endTime: ['number', '', function (s) { return s.__data.start + s.__data.length; }, null],
+      id: ['string', '', function (s) { return s.__data.id; }, null],
+      link: ['Document', '', function (s) { return s.__data.link; }, function (s, v) { s.__data.link = v; }],
+      name: ['string', '', function (s) { return s.__data.link.displayName; }, null],
+      selected: ['boolean', '', function (s) { return s.__data.selected; }, null],
+      sourceChannelRouting: ['Array', '', function (s) { return s.__data.routing; }, function (s, v) { s.__data.routing = v; }],
+      startTime: ['number', '', function (s) { return s.__data.start; }, function (s, v) {
         need(isNum(v) && v >= 0, 'Bad argument: startTime'); s.__data.start = Math.round(v);
       }]
     }
   });
   if (options.effectRacks !== false) {
-    registry.AudioClip.properties.push(info('effectRack', 'readonly', 'EffectRack', 'The effect rack of this clip.'));
+    registry.AudioClip.properties.push(info('effectRack', 'readonly', 'EffectRack', ''));
     defineProperty(AudioClip.prototype, 'effectRack', { get: function () { return this.__data.rack; } });
   }
 
   var AudioClipCollection = defClass('AudioClipCollection', {
-    help: 'Collection of audio clips of the according audio track.',
+    help: 'The clips of a track.',
     ctor: function (self, track) { self.__data.track = track; sync(self, []); },
     props: {
-      index: ['AudioClip', 'Returns an audio clip by its index', function () { return undefined; }, null],
-      length: ['number', 'Number of audio clips.', function (s) { return s.__data.count; }, null]
+      index: ['AudioClip', '', function () { return undefined; }, null],
+      length: ['number', '', function (s) { return s.__data.count; }, null]
     },
     methods: {
-      add: [[['AudioClip', 'any'], ['sourceChannelRouting', 'any']], 'object', 'Add new clip to the track based on the passed in document or move the passed in clip to this track.', function (s, source) {
+      add: [[['AudioClip', 'any'], ['sourceChannelRouting', 'any']], 'object', '', function (s, source) {
         var track = s.__data.track, session = track.__data.session, clip, items = s.__data.items.slice();
         if (source instanceof AudioClip) {
           var from = source.__data.track;
@@ -346,7 +353,7 @@
         items.push(clip); sync(s, items);
         return clip;
       }],
-      remove: [[['AudioClipCollection', 'any']], 'boolean', 'Remove clip from this track.', function (s, clip) {
+      remove: [[['AudioClipCollection', 'any']], 'boolean', '', function (s, clip) {
         var rest = [], found = false;
         for (var i = 0; i < s.__data.items.length; i++) { if (s.__data.items[i] === clip) found = true; else rest.push(s.__data.items[i]); }
         sync(s, rest); return found;
@@ -355,19 +362,19 @@
   });
 
   var AudioClipSelectionCollection = defClass('AudioClipSelectionCollection', {
-    help: 'Collection of selected audio clips.',
+    help: 'The selected clips.',
     ctor: function (self) { sync(self, []); },
     props: {
-      index: ['AudioClip', 'Returns an audio clip by its index', function () { return undefined; }, null],
-      length: ['number', 'Number of audio clips.', function (s) { return s.__data.count; }, null]
+      index: ['AudioClip', '', function () { return undefined; }, null],
+      length: ['number', '', function (s) { return s.__data.count; }, null]
     },
     methods: {
-      add: [[['AudioClip', 'any']], 'object', 'Add clip to the selection.', function (s, clip) {
+      add: [[['AudioClip', 'any']], 'object', '', function (s, clip) {
         need(clip instanceof AudioClip, 'Bad argument: AudioClip'); clip.__data.selected = true;
         var items = s.__data.items.slice(); items.push(clip); sync(s, items); return clip;
       }],
-      clear: [[], 'boolean', 'Clear the selection', function (s) { for (var i = 0; i < s.__data.items.length; i++) s.__data.items[i].__data.selected = false; sync(s, []); return true; }],
-      remove: [[['AudioClipSelectionCollection', 'any']], 'boolean', 'Remove clip from the selection.', function (s, clip) {
+      clear: [[], 'boolean', '', function (s) { for (var i = 0; i < s.__data.items.length; i++) s.__data.items[i].__data.selected = false; sync(s, []); return true; }],
+      remove: [[['AudioClipSelectionCollection', 'any']], 'boolean', '', function (s, clip) {
         var rest = []; for (var i = 0; i < s.__data.items.length; i++) if (s.__data.items[i] !== clip) rest.push(s.__data.items[i]);
         clip.__data.selected = false; sync(s, rest); return true;
       }]
@@ -376,7 +383,7 @@
 
   // ---------------------------------------------------------------------- tracks
   var AudioTrack = defClass('AudioTrack', {
-    help: 'Represents a single audio track of a multitrack document.',
+    help: 'A track of a multitrack session.',
     ctor: function (self, session, type, name, layout) {
       self.__data.id = state.nextId++; self.__data.session = session; self.__data.type = type; self.__data.name = name;
       self.__data.mute = false; self.__data.solo = false; self.__data.armed = false; self.__data.selected = false;
@@ -384,44 +391,44 @@
       if (options.effectRacks !== false) self.__data.rack = new EffectRack();
     },
     props: {
-      armed: ['boolean', 'True if this track is armed for record', function (s) { return s.__data.armed; }, function (s, v) { s.__data.armed = !!v; }],
-      audioClipSelection: ['AudioClipSelectionCollection', 'Collection of all currently selected audio clips of this track.', function (s) { return s.__data.session.__data.selection; }, null],
-      audioClips: ['AudioClipCollection', 'Collection of all audio clips of this track.', function (s) { return s.__data.clips; }, null],
-      audioFormat: ['AudioFormat', 'The audio format of the track', function (s) { return new AudioFormat(s.__data.session.sampleRate, 32, s.__data.layout); }, null],
-      id: ['number', 'Unique id of the track.', function (s) { return s.__data.id; }, null],
-      mute: ['boolean', 'True if this track is muted', function (s) { return s.__data.mute; }, function (s, v) { s.__data.mute = !!v; }],
-      name: ['string', 'Get the name of this track.', function (s) { return s.__data.name; }, function (s, v) { s.__data.name = String(v); }],
-      selected: ['boolean', 'Selection state of the track.', function (s) { return s.__data.selected; }, function (s, v) { s.__data.selected = !!v; }],
-      solo: ['boolean', 'True if this track is soloed', function (s) { return s.__data.solo; }, function (s, v) { s.__data.solo = !!v; }],
-      type: ['number', 'Type of the track.', function (s) { return s.__data.type; }, null]
+      armed: ['boolean', '', function (s) { return s.__data.armed; }, function (s, v) { s.__data.armed = !!v; }],
+      audioClipSelection: ['AudioClipSelectionCollection', '', function (s) { return s.__data.session.__data.selection; }, null],
+      audioClips: ['AudioClipCollection', '', function (s) { return s.__data.clips; }, null],
+      audioFormat: ['AudioFormat', '', function (s) { return new AudioFormat(s.__data.session.sampleRate, 32, s.__data.layout); }, null],
+      id: ['number', '', function (s) { return s.__data.id; }, null],
+      mute: ['boolean', '', function (s) { return s.__data.mute; }, function (s, v) { s.__data.mute = !!v; }],
+      name: ['string', '', function (s) { return s.__data.name; }, function (s, v) { s.__data.name = String(v); }],
+      selected: ['boolean', '', function (s) { return s.__data.selected; }, function (s, v) { s.__data.selected = !!v; }],
+      solo: ['boolean', '', function (s) { return s.__data.solo; }, function (s, v) { s.__data.solo = !!v; }],
+      type: ['number', '', function (s) { return s.__data.type; }, null]
     },
-    statics: { props: { AUDIOTRACKTYPE_BUS: ['number', 'Audio bus track type.', 2], AUDIOTRACKTYPE_CLIP: ['number', 'Audio clip track type.', 1], AUDIOTRACKTYPE_MASTER: ['number', 'Audio master track type.', 3], AUDIOTRACKTYPE_UNKOWN: ['number', 'Unknown track type', 0] } }
+    statics: { props: { AUDIOTRACKTYPE_BUS: ['number', '', 2], AUDIOTRACKTYPE_CLIP: ['number', '', 1], AUDIOTRACKTYPE_MASTER: ['number', '', 3], AUDIOTRACKTYPE_UNKOWN: ['number', '', 0] } }
   });
   if (options.effectRacks !== false) {
-    registry.AudioTrack.properties.push(info('effectRack', 'readonly', 'EffectRack', 'The effect rack of this track.'));
+    registry.AudioTrack.properties.push(info('effectRack', 'readonly', 'EffectRack', ''));
     defineProperty(AudioTrack.prototype, 'effectRack', { get: function () { return this.__data.rack; } });
   }
 
   var MixedAudioTrackCollection = defClass('MixedAudioTrackCollection', {
-    help: 'Collection of all audio tracks of the according multitrack document as a mixed collection.',
+    help: 'All tracks of a session: clip tracks, bus tracks, master.',
     ctor: function (self, session) { self.__data.session = session; self.__data.clipTracks = []; self.__data.busTracks = []; self.__data.master = null; },
     props: {
-      index: ['AudioTrack', 'Returns an audio track by its index', function () { return undefined; }, null],
-      length: ['number', 'Number of audio tracks.', function (s) { return s.__data.count || 0; }, null],
-      masterTrack: ['AudioTrack', 'The master track of the multitrack document.', function (s) { return s.__data.master; }, null]
+      index: ['AudioTrack', '', function () { return undefined; }, null],
+      length: ['number', '', function (s) { return s.__data.count || 0; }, null],
+      masterTrack: ['AudioTrack', '', function (s) { return s.__data.master; }, null]
     },
     methods: {
-      add: [[['layout', 'AudioChannelLayout'], ['trackType', 'number']], 'AudioTrack', 'Add new track', function (s, layout, type) {
+      add: [[['layout', 'AudioChannelLayout'], ['trackType', 'number']], 'AudioTrack', '', function (s, layout, type) {
         need(layout && layout.__mock === 'AudioChannelLayout', 'Bad argument: layout');
         need(type === 1 || type === 2, 'Bad argument: trackType');
         var list = type === 1 ? s.__data.clipTracks : s.__data.busTracks;
         var t = new AudioTrack(s.__data.session, type, (type === 1 ? 'Track ' : 'Bus ') + (list.length + 1), layout);
         list.push(t); resync(s); return t;
       }],
-      getAudioTrack: [[['name', 'string']], 'AudioTrack', 'Return audio track by its name', function (s, name) {
+      getAudioTrack: [[['name', 'string']], 'AudioTrack', '', function (s, name) {
         var all = s.__data.items; for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i]; return null;
       }],
-      remove: [[['track', 'AudioTrack']], 'boolean', 'Remove track', function (s, track) {
+      remove: [[['track', 'AudioTrack']], 'boolean', '', function (s, track) {
         need(track instanceof AudioTrack, 'Bad argument: track');
         if (track === s.__data.master) return false;
         var before = s.__data.clipTracks.length + s.__data.busTracks.length;
@@ -438,34 +445,34 @@
 
   function docCommon(kind) {
     return {
-      displayName: ['string', 'Display name of the document as shown in the UI.', function (s) { return s.__data.name; }, null],
-      duration: ['number', 'Duration in samples', function (s) { return s.__data.duration; }, null],
-      id: ['string', 'Unique identifier of this document.', function (s) { return s.__data.id; }, null],
-      markers: ['Array', 'Returns an array of marker objects.', function (s) {
+      displayName: ['string', '', function (s) { return s.__data.name; }, null],
+      duration: ['number', '', function (s) { return s.__data.duration; }, null],
+      id: ['string', '', function (s) { return s.__data.id; }, null],
+      markers: ['Array', '', function (s) {
         var out = [], m = s.__data.markers;
         for (var i = 0; i < m.length; i++) out.push({ start: m[i].start, length: m[i].length, name: m[i].name, description: m[i].description, type: m[i].type });
         return out;
       }, null],
-      metadata: ['Metadata', 'Returns the document\'s current metadata.', function (s) { return s.__data.metadata; }, null],
-      path: ['string', 'Returns a platform-specific path to the document on disk or empty.', function (s) { return s.__data.path; }, null],
-      playheadPosition: ['number', 'The current playhead position in samples', function (s) { return s.__data.playhead; }, function (s, v) {
+      metadata: ['Metadata', '', function (s) { return s.__data.metadata; }, null],
+      path: ['string', '', function (s) { return s.__data.path; }, null],
+      playheadPosition: ['number', '', function (s) { return s.__data.playhead; }, function (s, v) {
         need(isNum(v), 'Bad argument: playheadPosition'); s.__data.playhead = Math.max(0, Math.min(Math.round(v), s.__data.duration));
       }],
-      sampleRate: ['number', 'The audio sample rate (Hz) of the current document.', function (s) { return s.__data.sampleRate; }, null]
+      sampleRate: ['number', '', function (s) { return s.__data.sampleRate; }, null]
     };
   }
   function docMethods() {
     return {
-      activate: [[], 'boolean', 'Makes the current document the active (front-most) document.', function (s) { need(!s.__data.closed, 'Document is closed'); state.active = s; return true; }],
+      activate: [[], 'boolean', '', function (s) { need(!s.__data.closed, 'Document is closed'); state.active = s; return true; }],
       addMarker: [[['start', 'number'], ['duration', 'number'], ['name', 'string'], ['type', 'string'], ['description', 'string']], 'boolean',
-        'Add a new marker to the document. Possible marker types are cue track cart subclip', function (s, start, duration, name, type, description) {
+        '', function (s, start, duration, name, type, description) {
           need(isNum(start) && isNum(duration), 'Bad argument: start/duration must be numbers');
           need(typeof name === 'string' && typeof type === 'string' && typeof description === 'string', 'Bad argument: name/type/description must be strings');
           if (!MARKER_TYPES[type]) return false;
           s.__data.markers.push({ start: start, length: duration, name: name, type: type, description: description });
           return true;
         }],
-      closeDocument: [[], 'boolean', 'Close the document.', function (s) {
+      closeDocument: [[], 'boolean', '', function (s) {
         if (s.__data.busyReads > 0) return false;
         s.__data.closed = true; state.docs = without(state.docs, s);
         if (state.active === s) state.active = state.docs.length ? state.docs[state.docs.length - 1] : null;
@@ -481,17 +488,17 @@
   }
 
   var waveProps = docCommon('wave');
-  waveProps.audioFormat = ['AudioFormat', 'The audio format of the document', function (s) { return new AudioFormat(s.__data.sampleRate, s.__data.bits, layoutOf(s.__data.channels)); }, null];
-  waveProps.busyProgress = ['number', 'Progress from 0 to 100 for the current operation.', function (s) { return s.__data.busyReads > 0 ? 50 : 100; }, null];
-  waveProps.exists = ['boolean', 'true if the document exists.', function (s) { return !s.__data.closed; }, null];
-  waveProps.isBusy = ['boolean', 'true if the document is busy.', function (s) { if (s.__data.busyReads > 0) { s.__data.busyReads--; return true; } return false; }, null];
+  waveProps.audioFormat = ['AudioFormat', '', function (s) { return new AudioFormat(s.__data.sampleRate, s.__data.bits, layoutOf(s.__data.channels)); }, null];
+  waveProps.busyProgress = ['number', '', function (s) { return s.__data.busyReads > 0 ? 50 : 100; }, null];
+  waveProps.exists = ['boolean', '', function (s) { return !s.__data.closed; }, null];
+  waveProps.isBusy = ['boolean', '', function (s) { if (s.__data.busyReads > 0) { s.__data.busyReads--; return true; } return false; }, null];
   var waveMethods = docMethods();
-  waveMethods.applyFavorite = [[['name', 'string']], 'boolean', 'Apply a registered favorite to this document', function (s, name) {
+  waveMethods.applyFavorite = [[['name', 'string']], 'boolean', '', function (s, name) {
     need(typeof name === 'string', 'Bad argument: name');
     for (var i = 0; i < state.favorites.length; i++) if (state.favorites[i] === name) { s.__data.history.push('favorite:' + name); return true; }
     return false;
   }];
-  waveMethods.saveAs = [[['path', 'string'], ['export', 'boolean']], 'boolean', 'Save the document at the given location. Do an export if the parameter export is true.', function (s, path, exp) {
+  waveMethods.saveAs = [[['path', 'string'], ['export', 'boolean']], 'boolean', '', function (s, path, exp) {
     need(typeof path === 'string' && path.length > 0, 'Bad argument: path');
     host.saveWave(s.__data.path, path, s.__data.sampleRate, s.__data.channels, Math.min(s.__data.duration, s.__data.sampleRate));
     if (!exp) { s.__data.path = host.resolve(path); s.__data.name = host.basename(path); }
@@ -499,20 +506,20 @@
     return true;
   }];
   var WaveDocument = defClass('WaveDocument', {
-    help: 'Represents any waveform document',
+    help: 'A file open in the waveform editor.',
     ctor: function (self, name, path, sampleRate, duration, channels, bits) { docInit(self, name, path, sampleRate, duration); self.__data.channels = channels || 2; self.__data.bits = bits || 32; if (options.effectRacks !== false) self.__data.rack = new EffectRack(); },
     props: waveProps, methods: waveMethods
   });
   if (options.effectRacks !== false) {
-    registry.WaveDocument.properties.push(info('effectRack', 'readonly', 'EffectRack', 'The effect rack of this document.'));
+    registry.WaveDocument.properties.push(info('effectRack', 'readonly', 'EffectRack', ''));
     defineProperty(WaveDocument.prototype, 'effectRack', { get: function () { return this.__data.rack; } });
   }
 
   var multiProps = docCommon('multi');
-  multiProps.audioClipSelection = ['AudioClipSelectionCollection', 'Collection of all currently selected audio clips.', function (s) { return s.__data.selection; }, null];
-  multiProps.audioTracks = ['MixedAudioTrackCollection', 'Collection of all audio tracks of the multitrack document.', function (s) { return s.__data.tracks; }, null];
+  multiProps.audioClipSelection = ['AudioClipSelectionCollection', '', function (s) { return s.__data.selection; }, null];
+  multiProps.audioTracks = ['MixedAudioTrackCollection', '', function (s) { return s.__data.tracks; }, null];
   var MultitrackDocument = defClass('MultitrackDocument', {
-    help: 'An object that represents a particular multitrack document.',
+    help: 'A multitrack session.',
     ctor: function (self, name, path, sampleRate) {
       docInit(self, name, path, sampleRate, sampleRate * 60);
       self.__data.selection = new AudioClipSelectionCollection();
@@ -526,33 +533,33 @@
   });
 
   defClass('Document', {
-    help: 'This is the base class for all document types.',
-    props: { displayName: ['string', 'Display name', function () { return ''; }, null], id: ['string', 'Unique identifier', function () { return ''; }, null], path: ['string', 'Path', function () { return ''; }, null] }
+    help: 'Base class of the document types.',
+    props: { displayName: ['string', '', function () { return ''; }, null], id: ['string', '', function () { return ''; }, null], path: ['string', '', function () { return ''; }, null] }
   });
 
   var DocumentOpenParameter = defClass('DocumentOpenParameter', {
-    help: 'A set of parameters used to open an existing document',
+    help: 'Parameters for opening a file.',
     ctor: function (self, path) { self.__data.path = path === undefined ? '' : String(path); },
-    props: { path: ['string', 'Full path of document', function (s) { return s.__data.path; }, function (s, v) { s.__data.path = String(v); }] }
+    props: { path: ['string', '', function (s) { return s.__data.path; }, function (s, v) { s.__data.path = String(v); }] }
   });
 
   // ------------------------------------------------------------------- transport
   var transportState = { playing: false, recording: false, paused: false, loop: false };
   var Transport = defClass('Transport', {
-    help: 'The Transport object provides access to the Audition transport layer.',
+    help: 'Playback and recording control.',
     props: {
-      isPaused: ['boolean', 'true if playback or recording is paused', function () { return transportState.paused; }, null],
-      isPlayEnabled: ['boolean', 'true if playing is enabled', function () { return !!state.active; }, null],
-      isPlaying: ['boolean', 'true if currently playing audio', function () { return transportState.playing; }, null],
-      isRecordEnabled: ['boolean', 'true if recording is enabled', function () { return !!state.active; }, null],
-      isRecording: ['boolean', 'true if currently recording audio', function () { return transportState.recording; }, null],
-      loop: ['boolean', 'enable|disable looping', function () { return transportState.loop; }, function (s, v) { transportState.loop = !!v; }]
+      isPaused: ['boolean', '', function () { return transportState.paused; }, null],
+      isPlayEnabled: ['boolean', '', function () { return !!state.active; }, null],
+      isPlaying: ['boolean', '', function () { return transportState.playing; }, null],
+      isRecordEnabled: ['boolean', '', function () { return !!state.active; }, null],
+      isRecording: ['boolean', '', function () { return transportState.recording; }, null],
+      loop: ['boolean', '', function () { return transportState.loop; }, function (s, v) { transportState.loop = !!v; }]
     },
     methods: {
-      pause: [[], 'boolean', 'pause|unpause playing or recording audio', function () { if (!transportState.playing && !transportState.recording) return false; transportState.paused = !transportState.paused; return true; }],
-      play: [[], 'boolean', 'start|continue playing current audio', function () { if (!state.active) return false; transportState.playing = true; transportState.paused = false; return true; }],
-      record: [[], 'boolean', 'start|continue recording audio', function () { if (!state.active) return false; transportState.recording = true; transportState.playing = true; return true; }],
-      stop: [[], 'boolean', 'stop playing or recording audio', function () { transportState.playing = false; transportState.recording = false; transportState.paused = false; return true; }]
+      pause: [[], 'boolean', '', function () { if (!transportState.playing && !transportState.recording) return false; transportState.paused = !transportState.paused; return true; }],
+      play: [[], 'boolean', '', function () { if (!state.active) return false; transportState.playing = true; transportState.paused = false; return true; }],
+      record: [[], 'boolean', '', function () { if (!state.active) return false; transportState.recording = true; transportState.playing = true; return true; }],
+      stop: [[], 'boolean', '', function () { transportState.playing = false; transportState.recording = false; transportState.paused = false; return true; }]
     }
   });
   var transport = new Transport();
@@ -624,34 +631,34 @@
   }
 
   var Application = defClass('Application', {
-    help: 'An object representing the state of the running application.',
+    help: 'The running application.',
     props: {
-      activeDocument: ['Document', 'Get the currently active document.', function () { return state.active; }, null],
-      buildNumber: ['string', 'Application build number', function () { return String(options.build || '67'); }, null],
-      documents: ['Array', 'Get currently opened documents', function () { return state.docs.slice(); }, null],
-      location: ['string', 'Path of the application executable.', function () { return '/Applications/Adobe Audition 2027/Adobe Audition 2027.app'; }, null],
-      name: ['string', 'Application name', function () { return 'Adobe Audition'; }, null],
-      platform: ['string', 'Application platform', function () { return 'Macintosh'; }, null],
-      transport: ['Transport', 'Playing recording and navigating time', function () { return transport; }, null],
-      version: ['string', 'Application version', function () { return String(options.version || '27.0'); }, null]
+      activeDocument: ['Document', '', function () { return state.active; }, null],
+      buildNumber: ['string', '', function () { return String(options.build || '67'); }, null],
+      documents: ['Array', '', function () { return state.docs.slice(); }, null],
+      location: ['string', '', function () { return '/Applications/Adobe Audition 2027/Adobe Audition 2027.app'; }, null],
+      name: ['string', '', function () { return 'Adobe Audition'; }, null],
+      platform: ['string', '', function () { return 'Macintosh'; }, null],
+      transport: ['Transport', '', function () { return transport; }, null],
+      version: ['string', '', function () { return String(options.version || '27.0'); }, null]
     },
     methods: {
-      invokeCommand: [[['command', 'string']], 'boolean', 'Invokes a particular application command by its identifier string. Returns true on success.', function (s, id) {
+      invokeCommand: [[['command', 'string']], 'boolean', '', function (s, id) {
         need(typeof id === 'string', 'Bad argument: command'); if (!commandIds[id]) return false; if (!commandEnabled(id)) return false; return runCommand(id);
       }],
-      isCommandEnabled: [[['command', 'string']], 'boolean', 'Returns true if the current application command is enabled.', function (s, id) { return commandEnabled(id); }],
-      openDocument: [[['openParameter', 'DocumentOpenParameter']], 'Document', 'Open a document using specified DocumentOpenParameter.', function (s, param) {
+      isCommandEnabled: [[['command', 'string']], 'boolean', '', function (s, id) { return commandEnabled(id); }],
+      openDocument: [[['openParameter', 'DocumentOpenParameter']], 'Document', '', function (s, param) {
         need(param instanceof DocumentOpenParameter, 'Bad argument: openParameter must be a DocumentOpenParameter');
         return openPath(param.path);
       }],
-      quit: [[], 'boolean', 'Quit application', function () { return true; }]
+      quit: [[], 'boolean', '', function () { return true; }]
     },
     statics: { props: staticProps }
   });
 
   defClass('MD5', {
-    help: 'Compute the MD5 hash of the audio data within a wave document.',
-    statics: { methods: { hash: [[['wavedocument', 'WaveDocument']], 'string', 'Compute the MD5 hash of the audio data within a wave document', function (doc) { need(doc && doc.__mock === 'WaveDocument', 'Bad argument'); return 'd41d8cd98f00b204e9800998ecf8427e'; }] } }
+    help: 'Checksum of the audio of a waveform document.',
+    statics: { methods: { hash: [[['wavedocument', 'WaveDocument']], 'string', '', function (doc) { need(doc && doc.__mock === 'WaveDocument', 'Bad argument'); return 'd41d8cd98f00b204e9800998ecf8427e'; }] } }
   });
 
   GLOBAL.app = new Application();
