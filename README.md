@@ -66,7 +66,7 @@ Claude installs the panel for you (it will ask permission first).
 node server/audition-mcp.mjs install --all
 ```
 
-Use `--claude` or `--chatgpt` instead of `--all` to register only one. On macOS you can also double-click `install-mac.command`, on Windows `install-windows.bat`; they do the same and ask about each app.
+Use `--claude` or `--chatgpt` instead of `--all` to register only one. If you already installed the `.mcpb` in Claude, use `--chatgpt`, otherwise Claude ends up with the server twice. On macOS you can also double-click `install-mac.command`, on Windows `install-windows.bat`; they do the same and ask about each app. (If macOS refuses to open a downloaded `.command` file, use the terminal command above instead.)
 
 The installer:
 
